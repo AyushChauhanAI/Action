@@ -1,0 +1,36 @@
+# Workflow ka naam (GitHub ke "Actions" tab mein dikhega)
+name: CI
+
+# Kab chalega?
+on:
+  push:
+    branches: [main]        # main pe push karne par
+  pull_request:
+    branches: [main]        # main ke against PR banane par
+  workflow_dispatch:        # Actions tab se manually "Run workflow" button
+
+jobs:
+  test:
+    runs-on: ubuntu-latest  # GitHub ki free Linux machine
+
+    steps:
+      # 1. Repo ka code machine pe download karo
+      - name: Checkout code
+        uses: actions/checkout@v5
+
+      # 2. Python install karo
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+          cache: pip
+
+      # 3. Packages install karo
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      # 4. Tests chalao - koi test fail hua to workflow RED (fail) ho jayega
+      - name: Run tests
+        run: pytest -v
